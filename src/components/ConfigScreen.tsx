@@ -37,7 +37,7 @@ const ConfigScreen: React.FC<ConfigScreenProps> = ({ config, onConfigChange, onS
   }
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-100 via-purple-50 to-pink-100 flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-2xl w-full space-y-8">
+      <div className="bg-white rounded-3xl shadow-2xl p-4 sm:p-8 max-w-2xl w-full space-y-4 sm:space-y-6">
         <div className="text-center">
           <h1 className="text-lg sm:text-3xl font-bold text-gray-800 mb-2">数学打卡</h1>
           <p className="text-gray-600 text-xs sm:text-lg">让我们一起练习数学吧！</p>
@@ -131,7 +131,7 @@ const ConfigScreen: React.FC<ConfigScreenProps> = ({ config, onConfigChange, onS
         {/* 开始按钮 */}
         <button
           onClick={onStart}
-          className="w-full py-6 px-8 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold text-2xl rounded-2xl transition-all duration-200 transform hover:scale-105 hover:shadow-xl flex items-center justify-center space-x-3"
+          className="w-full py-4 sm:py-6 px-8 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold text-2xl rounded-2xl transition-all duration-200 transform hover:scale-105 hover:shadow-xl flex items-center justify-center space-x-3"
         >
           <Play className="w-8 h-8" />
           <span>开始打卡</span>

@@ -72,17 +72,17 @@ const ResultScreen: React.FC<ResultScreenProps> = ({
         </div>
       )}
 
-      <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-2xl w-full text-center space-y-8 relative z-10">
+      <div className="bg-white rounded-3xl shadow-2xl p-4 sm:p-6 max-w-2xl w-full text-center space-y-4 sm:space-y-6 relative z-10">
         {/* 奖杯图标 */}
         <div className="flex justify-center">
-          <div className="bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full p-6">
+          <div className="bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full p-4 sm:p-6">
             <Trophy className="w-16 h-16 text-white" />
           </div>
         </div>
 
         <div className="space-y-4">
           <div className="text-6xl flex items-center justify-center">
-            {evaluation.emoji} 
+            {evaluation.emoji}
             <p className={`text-3xl font-bold ${evaluation.color}`}>
               {evaluation.text}
             </p>
@@ -113,10 +113,10 @@ const ResultScreen: React.FC<ResultScreenProps> = ({
 
         {/* 录音录屏提示 */}
         {hasRecording && (
-          <div className="bg-red-50 border border-red-200 rounded-2xl p-6">
+          <div className="bg-red-50 border border-red-200 rounded-2xl p-2 sm:p-4">
             <div className="flex items-center justify-center space-x-3 text-red-600">
               <Download className="w-6 h-6" />
-              <span className="font-bold text-lg">别忘了保存录音录屏文件哦！</span>
+              <span className="font-bold text-sm sm:text-base">录屏文件生成中...</span>
             </div>
           </div>
         )}
