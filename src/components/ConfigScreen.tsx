@@ -15,20 +15,32 @@ interface ConfigScreenProps {
   error: string | null;
 }
 export const rangeOptions = [
-  { value: 10, label: '10以内', color: 'bg-green-400' },
-  { value: 20, label: '20以内', color: 'bg-blue-400' },
-  { value: 100, label: '100以内', color: 'bg-purple-400' }
+  { value: 10, range: [0, 10], label: '10以内', color: 'bg-green-400' },
+  { value: 20, range: [10, 20], label: '20以内', color: 'bg-blue-400' },
+  { value: 50, range: [20, 50], label: '50以内', color: 'bg-pink-400' },
+  { value: 100, range: [50, 100], label: '100以内', color: 'bg-purple-400' }
 ];
 
 export const operationOptions = [
-  { value: 'add', label: '加法', color: 'bg-green-400' },
+  { value: 'add', label: '加法', color: 'bg-lime-400' },
   { value: 'subtract', label: '减法', color: 'bg-red-400' },
-  { value: 'mixed', label: '加减混合', color: 'bg-orange-400' }
+  { value: 'mixed', label: '加减混合', color: 'bg-orange-400' },
+  { value: 'multi', label: '乘法', color: 'bg-cyan-400' }
+];
+
+const Slogen = [
+  '数学小宇宙爆发吧！⛽️',
+  '大脑越练越强，数学是健身房！👍',
+  '你是数学界的创意艺术家！🌹',
+  '用数学给生活施魔法吧！🪄',
+  '数学是思维的体操，越跳越高！🤸',
+  '一千个愿望，不如一个行动！🌟',
+  '你的思路比导航还清晰哦！😍'
 ];
 
 const ConfigScreen: React.FC<ConfigScreenProps> = ({ config, onConfigChange, onStart, error }) => {
 
-  const cardCountOptions = [10, 20, 30, 40];
+  const cardCountOptions = [10, 20, 50, 100];
   let recordText = "录音录屏";
   if (error?.includes('屏幕录制')) {
     recordText = '录音';
@@ -40,7 +52,7 @@ const ConfigScreen: React.FC<ConfigScreenProps> = ({ config, onConfigChange, onS
       <div className="bg-white rounded-3xl shadow-2xl p-4 sm:p-8 max-w-2xl w-full space-y-4 sm:space-y-6">
         <div className="text-center">
           <h1 className="text-lg sm:text-3xl font-bold text-gray-800 mb-2">数学打卡</h1>
-          <p className="text-gray-600 text-xs sm:text-lg">让我们一起练习数学吧！</p>
+          <p className="text-gray-600 text-xs sm:text-lg">{Slogen[Math.floor(Math.random() * Slogen.length)]}</p>
         </div>
 
         {/* 数字范围选择 */}
@@ -49,12 +61,17 @@ const ConfigScreen: React.FC<ConfigScreenProps> = ({ config, onConfigChange, onS
             <span className="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center mr-3 text-sm">1</span>
             选择数字范围
           </h2>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-4 gap-2 sm:gap-3">
             {rangeOptions.map((option) => (
               <button
                 key={option.value}
-                onClick={() => onConfigChange('range', option.value)}
-                className={`py-4 px-4 rounded-2xl font-bold text-xs sm:text-lg transition-all duration-200 transform hover:scale-105 ${config.range === option.value
+                onClick={() => {
+                  onConfigChange('range', option.value);
+                  if (config.operation === 'multi' && option.value > 10) {
+                    onConfigChange('operation', 'add');
+                  }
+                }}
+                className={`py-4 px-1 rounded-2xl font-bold text-xs sm:text-lg transition-all duration-200 transform hover:scale-105 ${config.range === option.value
                   ? `${option.color} shadow-lg scale-105 text-white`
                   : 'bg-gray-300 hover:bg-gray-400 text-gray-700'
                   }`}
@@ -71,12 +88,12 @@ const ConfigScreen: React.FC<ConfigScreenProps> = ({ config, onConfigChange, onS
             <span className="bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center mr-3 text-sm">2</span>
             选择运算类型
           </h2>
-          <div className="grid grid-cols-3 gap-3">
-            {operationOptions.map((option) => (
+          <div className={`grid gap-2 transition-all duration-200 sm:gap-3 ${config.range < 20 ? 'grid-cols-4' : 'grid-cols-3'}`}>
+            {operationOptions.filter((option) => option.value !== 'multi' || config.range < 20).map((option) => (
               <button
                 key={option.value}
                 onClick={() => onConfigChange('operation', option.value)}
-                className={`py-4 px-4 rounded-2xl font-bold text-xs sm:text-lg transition-all duration-200 transform hover:scale-105 ${config.operation === option.value
+                className={`py-4 px-1 rounded-2xl font-bold text-xs sm:text-lg transition-all duration-200 transform hover:scale-105 ${config.operation === option.value
                   ? `${option.color} shadow-lg scale-105 text-white`
                   : 'bg-gray-300 hover:bg-gray-400 text-gray-700'
                   }`}
@@ -99,7 +116,7 @@ const ConfigScreen: React.FC<ConfigScreenProps> = ({ config, onConfigChange, onS
                 key={count}
                 onClick={() => onConfigChange('cardCount', count)}
                 className={`py-4 px-4 rounded-2xl font-bold text-xs sm:text-lg transition-all duration-200 transform hover:scale-105 ${config.cardCount === count
-                  ? 'bg-yellow-400 text-white shadow-lg scale-105'
+                  ? 'bg-pink-400 text-white shadow-lg scale-105'
                   : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
                   }`}
               >
@@ -117,8 +134,8 @@ const ConfigScreen: React.FC<ConfigScreenProps> = ({ config, onConfigChange, onS
           </h2>
           <button
             onClick={() => onConfigChange('recording', !config.recording)}
-            className={`w-full py-4 px-6 rounded-2xl font-bold text-lg transition-all duration-200 transform hover:scale-105 flex items-center justify-center space-x-3 ${config.recording
-              ? 'bg-red-500 text-white shadow-lg scale-105'
+            className={`w-full py-3 sm:py-4 px-6 rounded-2xl font-bold text-base transition-all duration-200 transform  flex items-center justify-center space-x-3 ${config.recording
+              ? 'bg-red-500 text-white shadow-lg'
               : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
               }`}
           >

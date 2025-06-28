@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Clock, CheckCircle } from 'lucide-react';
+import { rangeOptions } from './ConfigScreen';
 
 interface PracticeScreenProps {
   config: {
@@ -14,8 +15,8 @@ interface PracticeScreenProps {
 
 interface MathProblem {
   id: number;
-  question: string;
-  answer: number;
+  question?: string;
+  answer?: number;
 }
 
 const PracticeScreen: React.FC<PracticeScreenProps> = ({ config, onBack, onComplete }) => {
@@ -26,44 +27,88 @@ const PracticeScreen: React.FC<PracticeScreenProps> = ({ config, onBack, onCompl
   const [isAnimating, setIsAnimating] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
 
+  const generateProblem = () => {
+    let num1, num2, operator, question, answer;
+
+    const [start, end] = rangeOptions.find((item) => item.value === config.range)?.range || [];
+    if (config.operation === 'add') {
+      // 加法逻辑
+      if (config.range > 20) { // 50或100范围
+        // 生成两个两位数（10-99），但不超过end
+        num1 = Math.floor(Math.random() * (Math.min(89, end - 10) - 10 + 1)) + 10;
+        num2 = Math.floor(Math.random() * (Math.min(89, end - num1 - 1) - 10 + 1)) + 10;
+      } else {
+        // 10或20范围
+        num1 = Math.floor(Math.random() * (end - 1)) + 1; // 1到end-1
+        num2 = Math.floor(Math.random() * (end - num1)) + 1; // 确保和不超过end
+      }
+      operator = '+';
+      answer = num1 + num2;
+    } else if (config.operation === 'subtract') {
+      // 减法逻辑
+      if (config.range > 20) { // 50或100范围
+        // 生成两位数被减数（20-99）
+        num1 = Math.floor(Math.random() * (end - 20 + 1)) + 20;
+        // 生成两位数减数（10到num1-1），确保结果>0
+        num2 = Math.floor(Math.random() * (Math.min(89, num1 - 1) - 10 + 1)) + 10;
+      } else {
+        // 10或20范围
+        num1 = Math.floor(Math.random() * (end - start - 1)) + start + 2; // 最小值start+2
+        num2 = Math.floor(Math.random() * (num1 - 1)) + 1; // 确保结果>=1
+      }
+      operator = '-';
+      answer = num1 - num2;
+    } else if (config.operation === 'multi') {
+      // 乘法逻辑
+      num1 = Math.floor(Math.random() * config.range); // 0到end-1
+      num2 = Math.floor(Math.random() * config.range); // 确保和不超过end
+      if (num1 === 0) num1 = Math.floor(Math.random() * (config.range - 1)) + 1;
+      if (num2 === 0) num2 = Math.floor(Math.random() * (config.range - 1)) + 1;
+      operator = 'x';
+      answer = num1 * num2;
+    } else if (config.operation === '') {
+
+    } else { // mixed
+      const isAdd = Math.random() > 0.5;
+      if (isAdd) {
+        // 加法逻辑
+        if (config.range > 20) { // 50或100范围
+          // 生成两个两位数（10-99），但不超过end
+          num1 = Math.floor(Math.random() * (Math.min(89, end - 10) - 10 + 1)) + 10;
+          num2 = Math.floor(Math.random() * (Math.min(89, end - num1 - 1) - 10 + 1)) + 10;
+        } else {
+          // 10或20范围
+          num1 = Math.floor(Math.random() * (end - 1)) + 1; // 1到end-1
+          num2 = Math.floor(Math.random() * (end - num1)) + 1; // 确保和不超过end
+        }
+        operator = '+';
+        answer = num1 + num2;
+      } else {
+        // 减法逻辑
+        if (config.range > 20) { // 50或100范围
+          // 生成两位数被减数（20-99）
+          num1 = Math.floor(Math.random() * (end - 20 + 1)) + 20;
+          // 生成两位数减数（10到num1-1），确保结果>0
+          num2 = Math.floor(Math.random() * (Math.min(89, num1 - 1) - 10 + 1)) + 10;
+        } else {
+          // 10或20范围
+          num1 = Math.floor(Math.random() * (end - start - 1)) + start + 2; // 最小值start+2
+          num2 = Math.floor(Math.random() * (num1 - 1)) + 1; // 确保结果>=1
+        }
+        operator = '-';
+        answer = num1 - num2;
+      }
+    }
+
+    question = `${num1} ${operator} ${num2}= ?`;
+    return { question, answer };
+  }
   // 生成数学题目
   const generateProblems = () => {
     const newProblems: MathProblem[] = [];
-
     for (let i = 0; i < config.cardCount; i++) {
-      let num1, num2, operator, question, answer;
-
-      let halfRange = config.range / 2;
-      if (config.operation === 'add') {
-        // num1 = Math.floor(Math.random() * halfRange) + 1 + halfRange;
-        num1 = Math.floor(Math.random() * config.range) + 1;
-        num2 = Math.floor(Math.random() * (config.range - num1)) + 1;
-        operator = '+';
-        answer = num1 + num2;
-      } else if (config.operation === 'subtract') {
-        num1 = Math.floor(Math.random() * config.range) + 1;
-        num2 = Math.floor(Math.random() * num1) + 1;
-        operator = '-';
-        answer = num1 - num2;
-      } else { // mixed
-        const isAdd = Math.random() > 0.5;
-        if (isAdd) {
-          num1 = Math.floor(Math.random() * config.range) + 1;
-          num2 = Math.floor(Math.random() * (config.range - num1)) + 1;
-          operator = '+';
-          answer = num1 + num2;
-        } else {
-          num1 = Math.floor(Math.random() * config.range) + 1;
-          num2 = Math.floor(Math.random() * num1) + 1;
-          operator = '-';
-          answer = num1 - num2;
-        }
-      }
-
-      question = `${num1} ${operator} ${num2} = ?`;
-      newProblems.push({ id: i + 1, question, answer });
+      newProblems.push({ id: i + 1, ...generateProblem() });
     }
-
     setProblems(newProblems);
   };
 
@@ -87,10 +132,11 @@ const PracticeScreen: React.FC<PracticeScreenProps> = ({ config, onBack, onCompl
     if (currentIndex < problems.length - 1) {
       setIsAnimating(true);
       setShowAnswer(false);
+
       setTimeout(() => {
         setCurrentIndex(currentIndex + 1);
         setIsAnimating(false);
-      }, 300);
+      }, 200);
     } else {
       // 完成所有题目
       onComplete(elapsedTime);
@@ -119,12 +165,17 @@ const PracticeScreen: React.FC<PracticeScreenProps> = ({ config, onBack, onCompl
   }
 
   const currentProblem = problems[currentIndex];
-  const rangeOptions = [
+  const colorOptions = [
     { color: 'bg-green-400' },
     { color: 'bg-blue-400' },
+    { color: 'bg-orange-400' },
+    { color: 'bg-red-400' },
+    { color: 'bg-lime-400' },
+    { color: 'bg-pink-400' },
+    { color: 'bg-cyan-400' },
     { color: 'bg-purple-400' }
   ];
-  const btnColor = rangeOptions[currentIndex % rangeOptions.length].color;
+  const btnColor = colorOptions[currentIndex % colorOptions.length].color;
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-100 via-purple-50 to-pink-100 flex flex-col">
       {/* 头部 */}
@@ -162,16 +213,16 @@ const PracticeScreen: React.FC<PracticeScreenProps> = ({ config, onBack, onCompl
       <div className="flex-1 flex items-center justify-center p-4">
         <div className="relative w-full max-w-lg">
           <div
-            className={`bg-white rounded-3xl shadow-2xl p-8 text-center transform transition-all duration-300 ${isAnimating ? 'scale-95 opacity-0 rotate-6' : 'scale-100 opacity-100 rotate-0'
+            className={`bg-white rounded-3xl shadow-2xl p-8 text-center will-change-auto transform transition-all duration-200 ${isAnimating ? 'scale-95 opacity-0 rotate-6' : 'scale-100 opacity-100 rotate-0'
               }`}
             onClick={nextProblem}
           >
             <div className="space-y-8">
               <div className="text-7xl sm:text-8xl font-bold text-gray-800 leading-tight">
-                {currentProblem.question.split('?')[0]}
+                {currentProblem?.question?.split('=')[0]}
               </div>
               <div className="text-7xl sm:text-8xl font-bold text-gray-800 leading-tight">
-                ?
+                = ?
               </div>
               {showAnswer && (
                 <div className="text-5xl font-bold text-green-600 animate-pulse">
@@ -200,7 +251,7 @@ const PracticeScreen: React.FC<PracticeScreenProps> = ({ config, onBack, onCompl
 
       {/* 完成指示器 */}
       {currentIndex === problems.length - 1 && (
-        <div className="text-center p-4">
+        <div className="text-center p-4 absolute bottom-0 w-full">
           <div className="inline-flex items-center space-x-2 px-6 py-3 bg-green-500 text-white rounded-full font-bold text-lg animate-bounce">
             <CheckCircle className="w-6 h-6" />
             <span>最后一题！点击完成</span>

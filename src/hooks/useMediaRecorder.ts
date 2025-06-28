@@ -5,7 +5,7 @@ import { Config, rangeOptions, operationOptions } from '../components/ConfigScre
 interface UseMediaRecorderReturn {
   isRecording: boolean;
   startRecording: () => Promise<void>;
-  stopRecording: () => void;
+  stopRecording: (disable?: boolean) => void;
   error: string | null;
   isFallbackMode: boolean; // 新增状态，标识是否使用备选方案
 }
@@ -20,14 +20,13 @@ export const useMediaRecorder = (config: Config): UseMediaRecorderReturn => {
   // 新增备选方案相关refs
   const audioRecorderRef = useRef<MediaRecorder | null>(null);
   const screenshotIntervalRef = useRef<number | null>(null);
-  const screenshotsRef = useRef<string[]>([]);
-  const audioChunksRef = useRef<Blob[]>([]);
+  const disableDownload = useRef<boolean>(false);
 
   useEffect(() => {
     // 检测浏览器支持情况
     const supportsRecording = !!navigator.mediaDevices?.getDisplayMedia;
-    // setIsFallbackMode(!supportsRecording);
-    setIsFallbackMode(true);
+    setIsFallbackMode(!supportsRecording);
+    // setIsFallbackMode(true);
 
     if (!supportsRecording) {
       setError("您的浏览器不支持屏幕录制，将使用备选截图方案");
@@ -67,7 +66,6 @@ export const useMediaRecorder = (config: Config): UseMediaRecorderReturn => {
     const img = new Image();
     img.src = screenshot;
     img.onload = () => {
-      ctx.clearRect(0, 0, width, height);
       ctx.drawImage(img, 0, 0, width, height);
     };
   }
@@ -75,8 +73,6 @@ export const useMediaRecorder = (config: Config): UseMediaRecorderReturn => {
   const startRecording = useCallback(async () => {
     try {
       setError(null);
-      screenshotsRef.current = [];
-      audioChunksRef.current = [];
 
       let combinedStream: MediaStream;
       // 备选方案：Canvas截图 + 音频录制
@@ -98,7 +94,7 @@ export const useMediaRecorder = (config: Config): UseMediaRecorderReturn => {
         const height = firstImg.height;
         canvas.width = width;
         canvas.height = height;
-        drawImg(screenshot, ctx as any, width, height);
+        ctx?.drawImage(firstImg, 0, 0, width, height);
         screenshotIntervalRef.current = setInterval(async () => {
           const tmp = await captureScreenshot();
           drawImg(tmp, ctx as any, width, height);
@@ -136,15 +132,17 @@ export const useMediaRecorder = (config: Config): UseMediaRecorderReturn => {
       };
 
       mediaRecorder.onstop = () => {
-        const blob = new Blob(chunks, { type: 'video/mp4' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = getFileName();
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        if (!disableDownload.current) {
+          const blob = new Blob(chunks, { type: 'video/mp4' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = getFileName();
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
       };
 
       mediaRecorder.start();
@@ -152,13 +150,18 @@ export const useMediaRecorder = (config: Config): UseMediaRecorderReturn => {
 
     } catch (err) {
       setError(err instanceof Error ? err.message : '录制启动失败');
+      setIsRecording(false);
       console.error('Recording error:', err);
     }
   }, [isFallbackMode, config, captureScreenshot]);
 
-  const stopRecording = useCallback(async () => {
+  const stopRecording = useCallback(async (disable?: boolean) => {
     if (!isRecording) return;
-
+    if (disable) {
+      disableDownload.current = true;
+    } else {
+      disableDownload.current = false;
+    }
     const stopRecord = () => {
       // 原方案停止处理
       if (mediaRecorderRef.current) {

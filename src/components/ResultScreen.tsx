@@ -15,16 +15,17 @@ const ResultScreen: React.FC<ResultScreenProps> = ({
   onRestart
 }) => {
   const [showConfetti, setShowConfetti] = useState(false);
+  const [showAlert, setShowAlert] = useState(false);
 
   useEffect(() => {
     setShowConfetti(true);
 
     // 如果有录音录屏，提示保存
-    // if (hasRecording) {
-    //   setTimeout(() => {
-    //     alert('打卡完成！请保存录音录屏文件。');
-    //   }, 1000);
-    // }
+    if (hasRecording) {
+      setTimeout(() => {
+        setShowAlert(false);
+      }, 1000);
+    }
   }, [hasRecording]);
 
   // 格式化时间
@@ -112,7 +113,7 @@ const ResultScreen: React.FC<ResultScreenProps> = ({
         </div>
 
         {/* 录音录屏提示 */}
-        {hasRecording && (
+        {hasRecording && showAlert && (
           <div className="bg-red-50 border border-red-200 rounded-2xl p-2 sm:p-4">
             <div className="flex items-center justify-center space-x-3 text-red-600">
               <Download className="w-6 h-6" />

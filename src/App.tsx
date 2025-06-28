@@ -70,7 +70,7 @@ function App() {
   // 返回配置
   const handleBack = () => {
     if (config.recording && isRecording) {
-      stopRecording();
+      stopRecording(true);
     }
     setCurrentScreen('config');
   };
